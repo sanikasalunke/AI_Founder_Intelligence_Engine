@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Founder Intelligence Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --border: #1e1e2e;
+      --accent: #7c6bff;
+      --accent2: #ff6b9d;
+      --accent3: #00d4aa;
+      --text: #e8e8f0;
+      --muted: #6b6b85;
+      --mono: 'JetBrains Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--display);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124, 107, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124, 107, 255, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient glow blobs */
+    .blob1, .blob2 {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .blob1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,107,255,0.12) 0%, transparent 70%);
+      top: -200px; left: -100px;
+    }
+    .blob2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(255,107,157,0.08) 0%, transparent 70%);
+      bottom: -150px; right: -100px;
+      animation-delay: -6s;
+    }
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to { transform: translate(40px, 30px) scale(1.1); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 60px 24px 80px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(124,107,255,0.1);
+      border: 1px solid rgba(124,107,255,0.25);
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+
+    h1 .line1 { display: block; color: var(--text); }
+    h1 .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Agents row */
+    .agents-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 56px;
+    }
+
+    .agent-chip {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 100px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+
+    .agent-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Form card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    label .required { color: var(--accent2); margin-left: 4px; }
+
+    input, select, textarea {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 14px 16px;
+      transition: border-color 0.2s, background 0.2s;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      background: rgba(124,107,255,0.05);
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    select option { background: #111118; }
+
+    ::placeholder { color: var(--muted); opacity: 0.6; }
+
+    .submit-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      margin-top: 32px;
+      padding: 18px 32px;
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      color: #fff;
+      font-family: var(--display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(124,107,255,0.35);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    .submit-btn .arrow {
+      font-size: 18px;
+      transition: transform 0.2s;
+    }
+    .submit-btn:hover .arrow { transform: translateX(4px); }
+
+    /* Loading state */
+    .submit-btn.loading {
+      pointer-events: none;
+      background: linear-gradient(135deg, #4a4060, #5a4070);
+    }
+
+    .spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Error */
+    .error-box {
+      background: rgba(255,50,70,0.08);
+      border: 1px solid rgba(255,50,70,0.25);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: #ff6b7a;
+    }
+
+    /* Flow diagram */
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .flow-step {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 6px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .flow-arrow {
+      color: var(--border);
+      font-size: 14px;
+      padding: 0 4px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .card { padding: 28px 20px; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob1"></div>
+  <div class="blob2"></div>
+
+  <div class="container">
+    <div class="header">
+      <div class="badge">⚡ AI-Powered Startup Engine</div>
+      <h1>
+        <span class="line1">Founder Intelligence</span>
+        <span class="line2">Engine</span>
+      </h1>
+      <p class="subtitle">
+        6-agent structured reasoning system that validates your startup idea
+        from concept to investor pitch — in minutes.
+      </p>
+    </div>
+
+    <!-- Agent chips -->
+    <div class="agents-row">
+      <span class="agent-chip">💡 Idea Generator</span>
+      <span class="agent-chip">📈 Market Validator</span>
+      <span class="agent-chip">⚠️ Risk Analyzer</span>
+      <span class="agent-chip">💰 Monetization</span>
+      <span class="agent-chip">🏗️ MVP Architect</span>
+      <span class="agent-chip">🎯 Investor Attack</span>
+    </div>
+
+    <!-- Flow diagram -->
+    <div class="flow">
+      <span class="flow-step">Profile</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Idea</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Market</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Risk</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Revenue</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">MVP</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Investor</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Score</span>
+    </div>
+
+    <div class="card">
+      {% if error %}
+      <div class="error-box">⚠️ {{ error }}</div>
+      {% endif %}
+
+      <form action="/analyze" method="POST" id="analyzeForm">
+        <div class="form-grid">
+
+          <div class="form-group full">
+            <label>Your Skills <span class="required">*</span></label>
+            <textarea name="skills" placeholder="e.g. Python, machine learning, 5 years backend development, data engineering, API design" required>{{ request.form.get('skills', '') }}</textarea>
+          </div>
+
+          <div class="form-group full">
+            <label>Your Interests <span class="required">*</span></label>
+            <textarea name="interests" placeholder="e.g. fitness, productivity tools, B2B SaaS, developer tooling, education, healthcare" required>{{ request.form.get('interests', '') }}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Budget <span class="required">*</span></label>
+            <select name="budget" required>
+              <option value="" disabled {% if not request.form.get('budget') %}selected{% endif %}>Select budget range</option>
+              <option value="< $1,000 (bootstrapped)" {% if request.form.get('budget') == '< $1,000 (bootstrapped)' %}selected{% endif %}>$0 – $1,000 (lean/free tools)</option>
+              <option value="$1,000 - $5,000" {% if request.form.get('budget') == '$1,000 - $5,000' %}selected{% endif %}>$1,000 – $5,000</option>
+              <option value="$5,000 - $25,000" {% if request.form.get('budget') == '$5,000 - $25,000' %}selected{% endif %}>$5,000 – $25,000</option>
+              <option value="$25,000 - $100,000" {% if request.form.get('budget') == '$25,000 - $100,000' %}selected{% endif %}>$25,000 – $100,000</option>
+              <option value="> $100,000 (well-funded)" {% if request.form.get('budget') == '> $100,000 (well-funded)' %}selected{% endif %}>$100,000+ (funded)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Time Commitment <span class="required">*</span></label>
+            <select name="time_commitment" required>
+              <option value="" disabled {% if not request.form.get('time_commitment') %}selected{% endif %}>Select availability</option>
+              <option value="5-10 hours/week (side project)">5-10 hrs/week (side project)</option>
+              <option value="20 hours/week (part-time)">20 hrs/week (part-time)</option>
+              <option value="40 hours/week (full-time)">40 hrs/week (full-time)</option>
+              <option value="60+ hours/week (startup mode)">60+ hrs/week (all-in)</option>
+            </select>
+          </div>
+
+          <div class="form-group full">
+            <label>Risk Tolerance <span class="required">*</span></label>
+            <select name="risk_tolerance" required>
+              <option value="" disabled {% if not request.form.get('risk_tolerance') %}selected{% endif %}>Select risk appetite</option>
+              <option value="low — prefer stable, predictable revenue">Low — Stable, predictable revenue</option>
+              <option value="medium — comfortable with calculated risks">Medium — Calculated risks are fine</option>
+              <option value="high — willing to bet big for asymmetric returns">High — Bet big for asymmetric returns</option>
+            </select>
+          </div>
+
+        </div>
+
+        <button class="submit-btn" type="submit" id="submitBtn">
+          <div class="spinner" id="spinner"></div>
+          <span id="btnText">Run 6-Agent Analysis</span>
+          <span class="arrow" id="btnArrow">→</span>
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('analyzeForm').addEventListener('submit', function() {
+      const btn = document.getElementById('submitBtn');
+      const spinner = document.getElementById('spinner');
+      const text = document.getElementById('btnText');
+      const arrow = document.getElementById('btnArrow');
+
+      btn.classList.add('loading');
+      spinner.style.display = 'block';
+      text.textContent = 'Running 6 AI Agents...';
+      arrow.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
